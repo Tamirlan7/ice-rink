@@ -19,7 +19,7 @@ public class OutboxRelay {
 
     private final OutboxEventRepository outboxEventRepository;
     private final KafkaTemplate<String, String> kafkaTemplate;
-
+    /* void public() */
     @Scheduled(fixedDelay = 1000)
     @Transactional
     public void publish() {
