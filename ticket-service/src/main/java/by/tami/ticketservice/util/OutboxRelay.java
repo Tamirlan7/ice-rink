@@ -25,6 +25,7 @@ public class OutboxRelay {
     public void publish() {
         for (OutboxEvent event : outboxEventRepository.findTop100BySentAtIsNullOrderByCreatedAt()) {
             try {
+                /* send */
                 kafkaTemplate.send(event.getTopic(), event.getEventKey(), event.getPayload())
                         .get(5, TimeUnit.SECONDS);   // ждём подтверждения от Kafka
                 event.setSentAt(Instant.now());
