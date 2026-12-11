@@ -30,4 +30,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Ticket t WHERE t.id = :id AND t.userId = :userId")
     Optional<Ticket> findByIdForCancelling(Long id, Long userId);
+
+    List<Ticket> userId(Long userId);
 }

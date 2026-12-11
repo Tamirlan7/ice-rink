@@ -19,6 +19,7 @@ import by.tami.ticketservice.model.TicketStatus;
 import by.tami.ticketservice.repository.TicketRepository;
 import by.tami.ticketservice.dto.PurchaseTicketArgs;
 import by.tami.ticketservice.util.OutboxWriter;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -68,15 +69,19 @@ public class TicketService {
         }
     }
 
+    //    @Transactional
     public TicketDto cancelTicket(Long ticketId, Long userId) {
-        Ticket ticket = ticketRepository.findByIdForCancelling(ticketId)
+        Ticket ticket = ticketRepository.findByIdForCancelling(ticketId, userId)
                 .orElseThrow(() -> new NotFoundException("Билет с таким id " + ticketId + " не существует"));
 
         switch (ticket.getStatus()) {
-            case CANCELLED -> { return TicketMapper.toDto(ticket); }   // уже отменён — просто отвечаем
+            case CANCELLED -> {
+                return TicketMapper.toDto(ticket);
+            }   // уже отменён — просто отвечаем
             case EXPIRED -> throw new ConflictException("Билет уже истёк");
             case PAID -> throw new ConflictException("Оплаченный билет пока нельзя отменить");
-            case PENDING -> { }                                       // отменяем
+            case PENDING -> {
+            }                                       // отменяем
         }
 
         ticket.setStatus(TicketStatus.CANCELLED);
