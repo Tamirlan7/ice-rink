@@ -155,6 +155,9 @@ public class TicketService {
         try {
             skateGrpcClient.reserveSkates(tickets);
         } catch (Exception e) {
+            /* we need to release the skates not the seats, FIX IT LATER!!!!!! */
+            /* also don't forget to handle ticket.cancelled in the consumer service which is skate service */
+            /* add the releaseSkates method in grpcService (skateGrpcService) */
             sessionGrpcClient.releaseSeatsQuietly(ticketIds);
             cancelTickets(tickets);
             throw e;
