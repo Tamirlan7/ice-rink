@@ -27,4 +27,12 @@ public class TicketController {
                 .body(ticketService.purchaseTickets(req));
     }
 
+    @PostMapping("/cancel/{ticketId}")
+    public ResponseEntity<?> cancelTicket(
+            @PathVariable("ticketId") Long id,
+            @RequestHeader("X-User-Id") Long userId
+    ) {
+        return ResponseEntity.ok()
+                .body(ticketService.cancelTicket(id, userId));
+    }
 }

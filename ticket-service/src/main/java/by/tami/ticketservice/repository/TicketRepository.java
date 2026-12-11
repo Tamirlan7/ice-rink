@@ -26,7 +26,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Ticket> findTop100ByStatusAndExpiresAtBefore(TicketStatus status, Instant now);
 
+    /* for "cancellation" we need to make sure that the user owns the ticket */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT t FROM Ticket t WHERE t.id = :id")
-    Optional<Ticket> findByIdForUpdate(Long id);
+    @Query("SELECT t FROM Ticket t WHERE t.id = :id AND t.userId = :userId")
+    Optional<Ticket> findByIdForCancelling(Long id, Long userId);
 }

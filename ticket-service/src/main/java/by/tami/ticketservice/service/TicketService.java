@@ -5,17 +5,20 @@ import by.tami.grpc.session.SessionStatusProto;
 import by.tami.ticketservice.client.PricingGrpcClient;
 import by.tami.ticketservice.client.SessionGrpcClient;
 import by.tami.ticketservice.client.SkateGrpcClient;
+import by.tami.ticketservice.config.KafkaTopicsConfig;
 import by.tami.ticketservice.dto.PricingDto;
 import by.tami.ticketservice.dto.PurchaseTicketsRequest;
 import by.tami.ticketservice.dto.TicketDto;
 import by.tami.ticketservice.exception.BadRequestException;
 import by.tami.ticketservice.exception.ConflictException;
 import by.tami.ticketservice.exception.NotFoundException;
+import by.tami.ticketservice.kafka.event.TicketCancelledEvent;
 import by.tami.ticketservice.mapper.TicketMapper;
 import by.tami.ticketservice.model.Ticket;
 import by.tami.ticketservice.model.TicketStatus;
 import by.tami.ticketservice.repository.TicketRepository;
 import by.tami.ticketservice.dto.PurchaseTicketArgs;
+import by.tami.ticketservice.util.OutboxWriter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +30,7 @@ import java.time.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,6 +45,7 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final TransactionTemplate transactionTemplate;
     private static final ZoneId RINK_ZONE = ZoneId.of("Asia/Almaty");
+    private final OutboxWriter outboxWriter;
 
     private void validateSession(GetSessionByIdResponse session, int ticketsCount) {
         if (session.getStatus() != SessionStatusProto.SESSION_STATUS_SCHEDULED) {
@@ -64,9 +69,28 @@ public class TicketService {
     }
 
     public TicketDto cancelTicket(Long ticketId, Long userId) {
-        Ticket ticket = ticketRepository.findByIdForUpdate(ticketId)
+        Ticket ticket = ticketRepository.findByIdForCancelling(ticketId)
                 .orElseThrow(() -> new NotFoundException("Билет с таким id " + ticketId + " не существует"));
 
+        switch (ticket.getStatus()) {
+            case CANCELLED -> { return TicketMapper.toDto(ticket); }   // уже отменён — просто отвечаем
+            case EXPIRED -> throw new ConflictException("Билет уже истёк");
+            case PAID -> throw new ConflictException("Оплаченный билет пока нельзя отменить");
+            case PENDING -> { }                                       // отменяем
+        }
+
+        ticket.setStatus(TicketStatus.CANCELLED);
+        writeCancelledEvent(ticket.getId());   // в той же транзакции, что и смена статуса
+        return TicketMapper.toDto(ticket);
+    }
+
+    private void writeCancelledEvent(Long ticketId) {
+        UUID eventId = UUID.randomUUID();
+        outboxWriter.write(
+                KafkaTopicsConfig.TICKET_CANCELLED_TOPIC,
+                ticketId.toString(),
+                new TicketCancelledEvent(eventId, ticketId, Instant.now()),
+                eventId);
     }
 
     public List<TicketDto> purchaseTickets(@Valid PurchaseTicketsRequest req) {
