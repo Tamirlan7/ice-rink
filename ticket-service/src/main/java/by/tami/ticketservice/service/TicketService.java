@@ -160,7 +160,7 @@ public class TicketService {
             /* also don't forget to handle ticket.cancelled in the consumer service which is skate service */
             /* add the releaseSkates method in grpcService (skateGrpcService) */
 
-            skateGrpcClient.releaseSkates(ticketIds);
+            skateGrpcClient.releaseSkates(tickets);
             sessionGrpcClient.releaseSeatsQuietly(ticketIds);
             cancelTickets(tickets);
             throw e;
