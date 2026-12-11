@@ -10,12 +10,12 @@ public class KafkaTopicsConfig {
 
     @Bean
     NewTopic ticketCancelledDlt() {
-        return TopicBuilder.name("ticket.cancelled-dlt").partitions(3).replicas(1).build()
+        return TopicBuilder.name("ticket.cancelled-dlt").partitions(3).replicas(1).build();
     }
 
     @Bean
     NewTopic ticketExpiredDlt() {
-        return TopicBuilder.name("ticket.expired-dlt").partitions(3).replicas(1).build()
+        return TopicBuilder.name("ticket.expired-dlt").partitions(3).replicas(1).build();
     }
 
 }
