@@ -6,6 +6,15 @@ option java_package = "by.tami.grpc.skate";
 
 service SkateReservationService {
   rpc ReserveSkates(ReserveSkatesReq) returns (ReserveSkatesRes);
+  rpc ReleaseSkates(ReleaseSkatesReq) returns (ReleaseSkatesRes);
+}
+
+message ReleaseSkatesReq {
+  repeated int64 ticketIds = 1;
+}
+
+message ReleaseSkatesRes {
+  repeated int32 rowsChanged = 1;
 }
 
 message ReserveSkateItem {

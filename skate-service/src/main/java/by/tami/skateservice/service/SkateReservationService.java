@@ -1,5 +1,6 @@
 package by.tami.skateservice.service;
 
+import by.tami.grpc.skate.ReleaseSkatesReq;
 import by.tami.grpc.skate.ReserveSkateItem;
 import by.tami.grpc.skate.ReserveSkatesReq;
 import by.tami.skateservice.exception.BadRequestException;
@@ -30,6 +31,16 @@ public class SkateReservationService {
     private static final Duration RESERVATION_TTL = Duration.ofMinutes(15);
     private final SkateRepository skateRepository;
     private final SkateReservationRepository skateReservationRepository;
+
+    @Transactional
+    public Integer releaseSkates(ReleaseSkatesReq request) {
+        if (request.getTicketIdsList().isEmpty()) {
+            return 0;
+        }
+
+        /* it's going to return amount of rows that has been changed */
+        return skateReservationRepository.releaseSkates(request.getTicketIdsList());
+    }
 
     @Transactional
     public List<Long> reserveSkates(ReserveSkatesReq request) {

@@ -1,35 +1,35 @@
 package by.tami.skateservice.service;
 
-import by.tami.grpc.skate.ReserveSkatesReq;
-import by.tami.grpc.skate.ReserveSkatesRes;
+import by.tami.grpc.skate.*;
 import by.tami.skateservice.exception.BadRequestException;
 import by.tami.skateservice.exception.ConflictException;
 import by.tami.skateservice.exception.NotFoundException;
-import by.tami.skateservice.model.ReservationStatus;
-import by.tami.skateservice.model.Skate;
-import by.tami.skateservice.model.SkateReservation;
-import by.tami.skateservice.repository.SkateRepository;
-import by.tami.skateservice.repository.SkateReservationRepository;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.grpc.server.service.GrpcService;
-import by.tami.grpc.skate.SkateReservationServiceGrpc;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @GrpcService
 @RequiredArgsConstructor
 public class SkateGrpcService extends SkateReservationServiceGrpc.SkateReservationServiceImplBase {
 
-
     private final SkateReservationService skateReservationService;
+
+    @Override
+    public void releaseSkates(ReleaseSkatesReq request, StreamObserver<ReleaseSkatesRes> responseObserver) {
+        try {
+            Integer rowsChanged = skateReservationService.releaseSkates(request);
+
+            responseObserver.onNext(ReleaseSkatesRes.newBuilder()
+                    .addRowsChanged(rowsChanged)
+                    .build());
+            responseObserver.onCompleted();
+        } catch (Exception e) {
+            responseObserver.onError(Status.INTERNAL.withDescription("Internal error").asRuntimeException());
+        }
+    }
 
     @Override
     public void reserveSkates(ReserveSkatesReq request, StreamObserver<ReserveSkatesRes> responseObserver) {

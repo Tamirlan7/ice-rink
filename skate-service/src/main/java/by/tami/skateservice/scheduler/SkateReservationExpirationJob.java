@@ -19,5 +19,4 @@ public class SkateReservationExpirationJob {
     public void expireOverdue() {
         skateReservationRepository.expireOverdue(Instant.now());
     }
-
 }
