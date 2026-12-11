@@ -12,7 +12,7 @@ public class KafkaErrorHandlingConfig {
 
     @Bean
     DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, String> kafkaTemplate) {
-        var recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate);   // → топик "ticket.expired-dlt"
+        var recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate);   // "<топик>-dlt"
         return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 3));
     }
 }
